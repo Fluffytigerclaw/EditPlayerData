@@ -39,6 +39,8 @@ namespace EditPlayerData.UI;
 
 public abstract class PlayerDataSetting
 {
+    public virtual string? DescribeValue() => null;
+
     public readonly string Name;
     protected readonly string Icon;
 
@@ -174,6 +176,8 @@ public abstract class TypedPlayerDataSetting<T> : PlayerDataSetting
         Setter = setter;
     }
 
+    public override string? DescribeValue() => Getter()?.ToString();
+
     protected override ModHelperComponent GetValue()
     {
         var text = ModHelperText.Create(new Info("ValueText", InfoPreset.FillParent),
@@ -207,7 +211,7 @@ public class NumberPlayerDataSetting : TypedPlayerDataSetting<int>
     {
         ShowPopup(screen, Getter(), n =>
         {
-            Setter(n);
+            Setter(Math.Max(0, n)); // clamp: never allow negative/overflowed values
             ReloadVisuals?.Invoke();
         });
     }
@@ -218,7 +222,7 @@ public class NumberPlayerDataSetting : TypedPlayerDataSetting<int>
     }
     protected override void DeserializeSelf(ref Utf8JsonReader reader)
     {
-        Setter(reader.GetInt32());
+        Setter(Math.Max(0, reader.GetInt32()));
     }
 
     [HarmonyPatch(typeof(Popup), nameof(Popup.ShowPopup))]

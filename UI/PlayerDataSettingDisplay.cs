@@ -63,6 +63,7 @@ internal class PlayerDataSettingDisplay : ModHelperPanel
     {
         setting.ReloadVisuals = () =>
         {
+            EditPlayerData.Audit(setting.Name, setting.DescribeValue());
             EditPlayerData.SaveProfile();
             SetSetting(setting);
         };

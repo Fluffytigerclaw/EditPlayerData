@@ -722,6 +722,7 @@ public class EditPlayerDataMenu : ModGameMenu<ContentBrowser>
     public override bool OnMenuOpened(Object data)
     {
         _isOpen = true;
+        EditPlayerData.BackupProfile();
 
         if (GetPlayer().OnlineData == null)
         {

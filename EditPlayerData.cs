@@ -30,6 +30,84 @@ namespace EditPlayerData;
 
 public class EditPlayerData : BloonsTD6Mod
 {
+    public static readonly ModSettingBool BackupsEnabled = new(true)
+    {
+        description = "Copies Profile.Save into a backup folder each time the Player Data menu is opened."
+    };
+
+    public static readonly ModSettingInt MaxBackups = new(15)
+    {
+        description = "How many timestamped backups to keep.", min = 1, max = 200, slider = false
+    };
+
+    public static readonly ModSettingString BackupDirectory = new("")
+    {
+        description = "Optional custom backup folder (e.g. a OneDrive/Dropbox folder). Leave empty for the default."
+    };
+
+    public static readonly ModSettingBool AuditLogEnabled = new(true)
+    {
+        description = "Writes every edit with a timestamp to UserData/EditPlayerData/audit.log."
+    };
+
+    private static string DataDir => Path.Combine(MelonEnvironment.UserDataDirectory, "EditPlayerData");
+
+    public static void BackupProfile()
+    {
+        if (!BackupsEnabled) return;
+        try
+        {
+            var source = new[]
+                {
+                    Path.Combine(MelonEnvironment.GameRootDirectory, "Profile.Save"),
+                    Path.Combine(Application.persistentDataPath, "Profile.Save")
+                }
+                .FirstOrDefault(File.Exists);
+            if (source == null)
+            {
+                ModHelper.Warning<EditPlayerData>("Backup skipped: Profile.Save not found");
+                return;
+            }
+
+            string custom = BackupDirectory;
+            var dir = string.IsNullOrWhiteSpace(custom) ? Path.Combine(DataDir, "Backups") : custom;
+            Directory.CreateDirectory(dir);
+
+            var dest = Path.Combine(dir, $"Profile_{DateTime.Now:yyyyMMdd_HHmmss}.Save");
+            using (var input = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (var output = new FileStream(dest, FileMode.Create, FileAccess.Write))
+            {
+                input.CopyTo(output);
+            }
+
+            int keep = MaxBackups;
+            foreach (var old in new DirectoryInfo(dir).GetFiles("Profile_*.Save")
+                         .OrderByDescending(f => f.Name).Skip(keep))
+            {
+                old.Delete();
+            }
+        }
+        catch (Exception e)
+        {
+            ModHelper.Warning<EditPlayerData>($"Backup failed: {e.Message}");
+        }
+    }
+
+    public static void Audit(string name, string? value)
+    {
+        if (!AuditLogEnabled) return;
+        try
+        {
+            Directory.CreateDirectory(DataDir);
+            File.AppendAllText(Path.Combine(DataDir, "audit.log"),
+                $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {name}{(value == null ? "" : " = " + value)}{Environment.NewLine}");
+        }
+        catch (Exception e)
+        {
+            ModHelper.Warning<EditPlayerData>($"Audit log failed: {e.Message}");
+        }
+    }
+
 
     public override void OnApplicationStart()
     {
