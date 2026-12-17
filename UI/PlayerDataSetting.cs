@@ -105,7 +105,7 @@ public abstract class PlayerDataSetting
 
     public void Unlock()
     {
-        if (EditPlayerData.ReadOnlyMode.GetValue()) return;
+        if ((bool) EditPlayerData.ReadOnlyMode) return;
         if (!IsUnlocked()) _unlock!();
     }
 
@@ -176,7 +176,7 @@ public abstract class TypedPlayerDataSetting<T> : PlayerDataSetting
         Getter = getter;
         Setter = v =>
         {
-            if (EditPlayerData.ReadOnlyMode.GetValue())
+            if ((bool) EditPlayerData.ReadOnlyMode)
             {
                 ModHelper.Warning<EditPlayerData>("Read-only mode is on; edit ignored");
                 return;
@@ -1037,7 +1037,7 @@ public class MonkeyKnowledgePlayerDataSetting : KonFuzePlayerDataSetting
     
     public static void UnlockAllKnowledge()
     {
-        if (EditPlayerData.ReadOnlyMode.GetValue()) return;
+        if ((bool) EditPlayerData.ReadOnlyMode) return;
         var acquired = Game.Player.Data.acquiredKnowledge;
         var all = Game.instance.model.allKnowledge;
         var before = acquired.Count;
