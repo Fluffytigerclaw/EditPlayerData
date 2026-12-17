@@ -282,6 +282,25 @@ public class EditPlayerDataMenu : ModGameMenu<ContentBrowser>
 
     private const int EntriesPerPage = 5;
 
+    private static string Csv(string? v) => "\"" + (v ?? "").Replace("\"", "\"\"") + "\"";
+
+    public static void ExportCsv()
+    {
+        var dir = Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, "EditPlayerData");
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, $"export_{System.DateTime.Now:yyyyMMdd_HHmmss}.csv");
+        var lines = new List<string> { "Category,Name,Value" };
+        foreach (var (category, list) in Settings)
+        {
+            foreach (var setting in list)
+            {
+                lines.Add($"{Csv(category)},{Csv(setting.Name)},{Csv(setting.DescribeValue())}");
+            }
+        }
+        File.WriteAllLines(path, lines);
+        ModHelper.Msg<EditPlayerData>($"Exported {lines.Count - 1} rows to {path}");
+    }
+
     public static void InitSettings(ProfileModel data)
     {
         Settings["Trophy Store"].Clear();
@@ -836,7 +855,7 @@ public class EditPlayerDataMenu : ModGameMenu<ContentBrowser>
                         {
                             foreach (var setting in ActiveSettings.Select(s => s as NumberPlayerDataSetting))
                             {
-                                setting!.Setter(n);
+                                setting!.Setter(Math.Max(0, n));
                             }
                             UpdateVisibleEntries();
                         });

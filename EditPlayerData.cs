@@ -51,6 +51,29 @@ public class EditPlayerData : BloonsTD6Mod
         description = "Writes every edit with a timestamp to UserData/EditPlayerData/audit.log."
     };
 
+    public static readonly ModSettingBool ReadOnlyMode = new(false)
+    {
+        description = "Locks all edits so you can safely browse your profile data without changing anything."
+    };
+
+    public static readonly ModSettingHotkey ExportHotkey = new(KeyCode.F8)
+    {
+        description = "Press in the main menu to export all Player Data values to a CSV in UserData/EditPlayerData."
+    };
+
+    public override void OnUpdate()
+    {
+        if (!ExportHotkey.JustPressed()) return;
+        try
+        {
+            EditPlayerDataMenu.ExportCsv();
+        }
+        catch (Exception e)
+        {
+            ModHelper.Warning<EditPlayerData>($"CSV export failed (open Player Data once first?): {e.Message}");
+        }
+    }
+
     private static string DataDir => Path.Combine(MelonEnvironment.UserDataDirectory, "EditPlayerData");
 
     public static void BackupProfile()
