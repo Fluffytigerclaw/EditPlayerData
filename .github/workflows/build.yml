@@ -14,7 +14,7 @@ jobs:
         run: |
           mkdir -p btd6/Mods && cd btd6
           curl -sL https://github.com/LavaGang/MelonLoader/releases/latest/download/MelonLoader.x64.zip -o ml.zip
-          unzip -q ml.zip
+          powershell -NoProfile -Command "Expand-Archive -Force ml.zip ."
           curl -sL https://github.com/gurrenm3/BTD-Mod-Helper/releases/latest/download/Btd6ModHelper.dll -o Mods/Btd6ModHelper.dll
           ls MelonLoader MelonLoader/net6 | head -40
       - name: Build
