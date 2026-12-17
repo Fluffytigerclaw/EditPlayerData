@@ -763,7 +763,7 @@ public class EditPlayerDataMenu : ModGameMenu<ContentBrowser>
         foreach (var leftover in new[] { "ScrollHolder", "TopArea" })
         {
             var old = container.Find(leftover);
-            if (old != null) Object.Destroy(old.gameObject);
+            if (old != null) UnityEngine.Object.Destroy(old.gameObject);
         }
 
         var holder = container.gameObject.AddModHelperPanel(new Info("ScrollHolder")
